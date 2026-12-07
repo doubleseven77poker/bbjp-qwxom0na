@@ -118,7 +118,13 @@
     statusEl.textContent = (res.day || '') + ' · ' + hhmm(new Date());
   }
   refresh();
-  setInterval(refresh, EVERY_MIN * 60 * 1000);
+  // 對準時鐘更新：每台電視都在 :00、:05、:10…（再過 5 秒）一起去抓，幾台會幾乎同時換數字
+  function scheduleNext() {
+    var step = EVERY_MIN * 60 * 1000, now = Date.now();
+    var wait = step - (now % step) + 5000;
+    setTimeout(function () { refresh(); scheduleNext(); }, wait);
+  }
+  scheduleNext();
   // 每 6 小時整頁重新載入一次，避免電視瀏覽器開太久卡住
   setTimeout(function () { location.reload(); }, 6 * 60 * 60 * 1000);
   // 盡量不讓電視進入螢幕保護（瀏覽器支援才有用）
